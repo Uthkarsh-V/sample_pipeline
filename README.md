@@ -1,4 +1,4 @@
-# GitHub → Jenkins → Docker Hub demo
+# GitHub → Jenkins → Docker Hub
 
 A small, dependency-free Node.js web app and Jenkins pipeline. On each Jenkins build it checks out this GitHub repository, runs the test in a Node container, builds the app image, and pushes a build-number tag to Docker Hub.
 
