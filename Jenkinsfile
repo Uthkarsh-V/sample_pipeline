@@ -34,19 +34,34 @@ pipeline {
 
         stage('Test') {
             steps {
-                sh '''
-                    docker run --rm \
-                        -v "$WORKSPACE:/workspace" \
-                        -w /workspace \
-                        node:22-alpine \
-                        node --test
-                '''
+                script {
+                    if (isUnix()) {
+                        sh '''
+                            docker run --rm \
+                                -v "$WORKSPACE:/workspace" \
+                                -w /workspace \
+                                node:22-alpine \
+                                node --test
+                        '''
+                    } else {
+                        bat '''
+                            @echo off
+                            docker run --rm -v "%WORKSPACE%:/workspace" -w /workspace node:22-alpine node --test
+                        '''
+                    }
+                }
             }
         }
 
         stage('Build Docker image') {
             steps {
-                sh 'docker build --pull -t "$DOCKERHUB_REPO:$BUILD_NUMBER" .'
+                script {
+                    if (isUnix()) {
+                        sh 'docker build --pull -t "$DOCKERHUB_REPO:$BUILD_NUMBER" .'
+                    } else {
+                        bat 'docker build --pull -t "%DOCKERHUB_REPO%:%BUILD_NUMBER%" .'
+                    }
+                }
             }
         }
 
@@ -59,13 +74,22 @@ pipeline {
                         passwordVariable: 'DOCKERHUB_TOKEN'
                     )
                 ]) {
-                    sh '''
-                        set +x
-                        trap 'docker logout >/dev/null 2>&1 || true' EXIT
-                        printf '%s' "$DOCKERHUB_TOKEN" |
-                            docker login --username "$DOCKERHUB_USER" --password-stdin
-                        docker push "$DOCKERHUB_REPO:$BUILD_NUMBER"
-                    '''
+                    script {
+                        if (isUnix()) {
+                            sh '''
+                                set +x
+                                trap 'docker logout >/dev/null 2>&1 || true' EXIT
+                                printf '%s' "$DOCKERHUB_TOKEN" |
+                                    docker login --username "$DOCKERHUB_USER" --password-stdin
+                                docker push "$DOCKERHUB_REPO:$BUILD_NUMBER"
+                            '''
+                        } else {
+                            bat '''
+                                @echo off
+                                powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; try { $env:DOCKERHUB_TOKEN | docker login --username $env:DOCKERHUB_USER --password-stdin; if ($LASTEXITCODE -ne 0) { throw 'Docker Hub login failed.' }; docker push ($env:DOCKERHUB_REPO + ':' + $env:BUILD_NUMBER); if ($LASTEXITCODE -ne 0) { throw 'Docker Hub image push failed.' } } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 } finally { docker logout | Out-Null }"
+                            '''
+                        }
+                    }
                 }
             }
         }

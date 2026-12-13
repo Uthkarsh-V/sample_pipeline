@@ -6,25 +6,19 @@ A small, dependency-free Node.js web app and Jenkins pipeline. On each Jenkins b
 
 - A GitHub repository containing these files.
 - Jenkins with the **Pipeline** and **Credentials Binding** plugins.
-- A Linux Jenkins agent with Git, Docker CLI, and permission to use a running Docker daemon.
+- A Windows or Linux Jenkins agent with Git, Docker CLI, and permission to use a running Docker daemon.
 - A Docker Hub repository and a Docker Hub access token.
 
-The pipeline uses Docker-in-Docker only in the sense that Jenkins runs Docker commands; the Jenkins agent must have Docker installed and be able to access its daemon. The test itself runs inside `node:22-alpine`.
+Jenkins runs Docker commands on its agent; it does not run a Docker daemon inside Jenkins. The test itself runs inside `node:22-alpine`. On Windows, ensure Docker CLI is on the Jenkins agent's `PATH` and its service account can access the Docker daemon. A Jenkins service running as `LocalSystem` typically cannot access a Docker Desktop daemon running under a signed-in user; use a properly configured agent or a Linux agent instead. Windows image publishing uses the built-in `powershell.exe` command.
 
 ## One-time setup
 
-1. While signed in to GitHub, create an empty **public** repository named `jenkins-dockerhub-pipeline-demo`. This workspace is already initialized on `main` with the remote configured; publish it with:
-
-   ```sh
-   git push -u origin main
-   ```
-
-   Authenticate with GitHub using your configured Git credential manager or SSH; do not put a token in the remote URL. Run this command from this project folder.
+1. Use this demo's GitHub repository: `https://github.com/Uthkarsh-V/sample_pipeline`, branch `main`.
 2. In Jenkins, add a **Username with password** credential:
    - ID: `dockerhub-creds`
    - Username: `uthkarshgowda`
    - Password: a Docker Hub access token (recommended), not your account password
-3. Create a **Pipeline** job. Under **Pipeline**, choose **Pipeline script from SCM**, select **Git**, enter your GitHub repository URL, and set the branch to `*/main`. Configure GitHub credentials there only if the repository is private.
+3. Create a **Pipeline** job. Under **Pipeline**, choose **Pipeline script from SCM**, select **Git**, enter `https://github.com/Uthkarsh-V/sample_pipeline`, set the branch to `*/main`, and set the script path to `Jenkinsfile`. Configure GitHub credentials there only if the repository is private.
 4. Ensure the Jenkins agent has Docker daemon access. No Docker Hub secret belongs in the repository or Jenkinsfile.
 
 ## Demonstrate the pipeline
