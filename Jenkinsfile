@@ -9,7 +9,7 @@ pipeline {
     parameters {
         string(
             name: 'DOCKERHUB_REPO',
-            defaultValue: '',
+            defaultValue: 'uthkarshgowda/devops-pipeline-demo',
             description: 'Docker Hub repository, for example yourname/devops-pipeline-demo'
         )
     }
