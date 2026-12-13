@@ -13,18 +13,13 @@ The pipeline uses Docker-in-Docker only in the sense that Jenkins runs Docker co
 
 ## One-time setup
 
-1. While signed in to GitHub, create an empty **public** repository named `jenkins-dockerhub-pipeline-demo`, then publish this folder to its `main` branch:
+1. While signed in to GitHub, create an empty **public** repository named `jenkins-dockerhub-pipeline-demo`. This workspace is already initialized on `main` with the remote configured; publish it with:
 
    ```sh
-   git init
-   git add .
-   git commit -m "Add Jenkins Docker Hub demo pipeline"
-   git branch -M main
-   git remote add origin https://github.com/Uthkarsh-V/jenkins-dockerhub-pipeline-demo.git
    git push -u origin main
    ```
 
-   Authenticate with GitHub using your configured Git credential manager or SSH; do not put a token in the remote URL. Run these commands from this project folder.
+   Authenticate with GitHub using your configured Git credential manager or SSH; do not put a token in the remote URL. Run this command from this project folder.
 2. In Jenkins, add a **Username with password** credential:
    - ID: `dockerhub-creds`
    - Username: your Docker Hub username
