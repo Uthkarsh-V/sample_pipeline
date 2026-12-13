@@ -44,10 +44,15 @@ pipeline {
                                 node --test
                         '''
                     } else {
-                        bat '''
-                            @echo off
-                            docker run --rm -v "%WORKSPACE%:/workspace" -w /workspace node:22-alpine node --test
-                        '''
+                        withEnv([
+                            'PATH+DOCKER=C:\\Program Files\\Docker\\Docker\\resources\\bin',
+                            'DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine'
+                        ]) {
+                            bat '''
+                                @echo off
+                                docker run --rm -v "%WORKSPACE%:/workspace" -w /workspace node:22-alpine node --test
+                            '''
+                        }
                     }
                 }
             }
@@ -59,7 +64,12 @@ pipeline {
                     if (isUnix()) {
                         sh 'docker build --pull -t "$DOCKERHUB_REPO:$BUILD_NUMBER" .'
                     } else {
-                        bat 'docker build --pull -t "%DOCKERHUB_REPO%:%BUILD_NUMBER%" .'
+                        withEnv([
+                            'PATH+DOCKER=C:\\Program Files\\Docker\\Docker\\resources\\bin',
+                            'DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine'
+                        ]) {
+                            bat 'docker build --pull -t "%DOCKERHUB_REPO%:%BUILD_NUMBER%" .'
+                        }
                     }
                 }
             }
@@ -84,10 +94,15 @@ pipeline {
                                 docker push "$DOCKERHUB_REPO:$BUILD_NUMBER"
                             '''
                         } else {
-                            bat '''
-                                @echo off
-                                powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; try { $env:DOCKERHUB_TOKEN | docker login --username $env:DOCKERHUB_USER --password-stdin; if ($LASTEXITCODE -ne 0) { throw 'Docker Hub login failed.' }; docker push ($env:DOCKERHUB_REPO + ':' + $env:BUILD_NUMBER); if ($LASTEXITCODE -ne 0) { throw 'Docker Hub image push failed.' } } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 } finally { docker logout | Out-Null }"
-                            '''
+                            withEnv([
+                                'PATH+DOCKER=C:\\Program Files\\Docker\\Docker\\resources\\bin',
+                                'DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine'
+                            ]) {
+                                bat '''
+                                    @echo off
+                                    powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; try { $env:DOCKERHUB_TOKEN | docker login --username $env:DOCKERHUB_USER --password-stdin; if ($LASTEXITCODE -ne 0) { throw 'Docker Hub login failed.' }; docker push ($env:DOCKERHUB_REPO + ':' + $env:BUILD_NUMBER); if ($LASTEXITCODE -ne 0) { throw 'Docker Hub image push failed.' } } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 } finally { docker logout | Out-Null }"
+                                '''
+                            }
                         }
                     }
                 }

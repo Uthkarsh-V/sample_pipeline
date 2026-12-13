@@ -9,7 +9,7 @@ A small, dependency-free Node.js web app and Jenkins pipeline. On each Jenkins b
 - A Windows or Linux Jenkins agent with Git, Docker CLI, and permission to use a running Docker daemon.
 - A Docker Hub repository and a Docker Hub access token.
 
-Jenkins runs Docker commands on its agent; it does not run a Docker daemon inside Jenkins. The test itself runs inside `node:22-alpine`. On Windows, ensure Docker CLI is on the Jenkins agent's `PATH` and its service account can access the Docker daemon. A Jenkins service running as `LocalSystem` typically cannot access a Docker Desktop daemon running under a signed-in user; use a properly configured agent or a Linux agent instead. Windows image publishing uses the built-in `powershell.exe` command.
+Jenkins runs Docker commands on its agent; it does not run a Docker daemon inside Jenkins. The test itself runs inside `node:22-alpine`. On Windows, the Jenkinsfile uses the standard Docker Desktop CLI install path and the `desktop-linux` named pipe; adjust those values if Docker Desktop is installed elsewhere. The Jenkins service account must be able to access that pipe. A Jenkins service running as `LocalSystem` may not be able to access a Docker Desktop daemon running under a signed-in user; use a properly configured agent or a Linux agent if access is denied. Windows image publishing uses the built-in `powershell.exe` command.
 
 ## One-time setup
 
